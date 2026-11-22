@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Мои заказы</h1>
+
+{% if not orders %}
+    <div class="alert alert-secondary">
+        Заказов пока нет. <a href="{{ url_for('catalog') }}">Перейти в каталог</a>
+    </div>
+{% else %}
+<table class="table table-striped align-middle bg-white">
+    <thead>
+        <tr>
+            <th>№</th><th>Дата</th><th>Статус</th><th>Адрес</th>
+            <th class="text-end">Позиций</th><th class="text-end">Сумма</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for o in orders %}
+        <tr>
+            <td class="fw-bold">{{ o.order_id }}</td>
+            <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            <td>
+                {% if o.status == 'new' %}<span class="badge bg-secondary">Новый</span>
+                {% elif o.status == 'paid' %}<span class="badge bg-info text-dark">Оплачен</span>
+                {% elif o.status == 'delivered' %}<span class="badge bg-success">Доставлен</span>
+                {% else %}<span class="badge bg-danger">Отменён</span>{% endif %}
+            </td>
+            <td>{{ o.delivery_address }}</td>
+            <td class="text-end">{{ o.items_count }}</td>
+            <td class="text-end fw-bold">{{ o.total }} ₽</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

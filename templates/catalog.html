@@ -26,11 +26,16 @@
             <th>Категория</th>
             <th class="text-end">Цена</th>
             <th class="text-end">На складе</th>
-            {% if is_staff %}<th>Поставщик</th><th>Архив</th>{% endif %}
+            {% if is_staff %}
+                <th>Поставщик</th><th>Архив</th>
+            {% else %}
+                <th class="text-end">В корзину</th>
+            {% endif %}
         </tr>
     </thead>
     <tbody>
     {% for p in products %}
+        {% set qty = session.get('cart', {}).get(p.product_id|string, 0) %}
         <tr>
             <td>{{ p.product_name }} {{ p.manufacturer }}</td>
             <td>{{ p.model }}</td>
@@ -40,9 +45,24 @@
             {% if is_staff %}
                 <td>{{ p.supplier }}</td>
                 <td>
-                    {% if p.is_archived %}
-                        <span class="badge bg-danger">да</span>
+                    {% if p.is_archived %}<span class="badge bg-danger">да</span>
                     {% else %}нет{% endif %}
+                </td>
+            {% else %}
+                <td class="text-end">
+                    <div class="d-inline-flex align-items-center gap-2">
+                        <form method="post" action="{{ url_for('cart_remove') }}">
+                            <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    {{ 'disabled' if qty == 0 }}>−</button>
+                        </form>
+                        <span class="fw-bold">{{ qty }}</span>
+                        <form method="post" action="{{ url_for('cart_add') }}">
+                            <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                            <button class="btn btn-sm btn-outline-primary"
+                                    {{ 'disabled' if qty >= p.in_stock }}>+</button>
+                        </form>
+                    </div>
                 </td>
             {% endif %}
         </tr>

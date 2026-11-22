@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Корзина</h1>
+
+{% if not lines %}
+    <div class="alert alert-secondary">
+        Корзина пуста. <a href="{{ url_for('catalog') }}">Перейти в каталог</a>
+    </div>
+{% else %}
+<div class="row">
+    <div class="col-md-8">
+        <table class="table align-middle bg-white">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th class="text-end">Цена</th>
+                    <th class="text-end">Количество</th>
+                    <th class="text-end">Сумма</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for l in lines %}
+                <tr>
+                    <td>{{ l.product.product_name }} {{ l.product.manufacturer }}</td>
+                    <td class="text-end">{{ l.product.price }} ₽</td>
+                    <td class="text-end">
+                        <div class="d-inline-flex align-items-center gap-2">
+                            <form method="post" action="{{ url_for('cart_remove') }}">
+                                <input type="hidden" name="product_id" value="{{ l.product.product_id }}">
+                                <input type="hidden" name="back" value="cart">
+                                <button class="btn btn-sm btn-outline-secondary">−</button>
+                            </form>
+                            <span class="fw-bold">{{ l.qty }}</span>
+                            <form method="post" action="{{ url_for('cart_add') }}">
+                                <input type="hidden" name="product_id" value="{{ l.product.product_id }}">
+                                <input type="hidden" name="back" value="cart">
+                                <button class="btn btn-sm btn-outline-primary"
+                                        {{ 'disabled' if l.qty >= l.product.in_stock }}>+</button>
+                            </form>
+                        </div>
+                    </td>
+                    <td class="text-end fw-bold">{{ l.line_total }} ₽</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5">Оформление</h2>
+                <p class="fs-4 fw-bold">Итого: {{ total }} ₽</p>
+                <form method="post" action="{{ url_for('checkout') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Адрес доставки</label>
+                        <textarea name="address" class="form-control" rows="3" required
+                                  placeholder="г. Москва, ул. Ленина, 10, кв. 5"></textarea>
+                    </div>
+                    <button class="btn btn-success w-100">Оформить заказ</button>
+                </form>
+                <p class="text-muted small mt-3 mb-0">
+                    Цена каждой позиции зафиксируется на момент оформления.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
