@@ -7,7 +7,6 @@ import config
 db = SQLAlchemy()
 
 def connect_db():
-    """Соединение DB-API: успех — commit, ошибка — rollback, всегда close."""
     return psycopg2.connect(
         host=config.DB_HOST,
         port=config.DB_PORT,

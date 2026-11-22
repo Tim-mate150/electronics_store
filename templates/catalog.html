@@ -1,11 +1,31 @@
 {% extends 'base.html' %}
 {% block content %}
-<h4>Каталог</h4>
-<table class="table table-sm align-middle">
+<h1 class="h3 mb-3">Каталог</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="category" class="form-select">
+            <option value="">Все категории</option>
+            {% for c in categories %}
+                <option value="{{ c.category }}" {{ 'selected' if c.category == category }}>
+                    {{ c.category }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">Показать</button>
+    </div>
+</form>
+
+<table class="table table-striped align-middle bg-white">
     <thead>
         <tr>
-            <th>Товар</th><th>Модель</th><th>Категория</th>
-            <th class="text-end">Цена</th><th class="text-end">На складе</th>
+            <th>Товар</th>
+            <th>Модель</th>
+            <th>Категория</th>
+            <th class="text-end">Цена</th>
+            <th class="text-end">На складе</th>
             {% if is_staff %}<th>Поставщик</th><th>Архив</th>{% endif %}
         </tr>
     </thead>
@@ -19,7 +39,11 @@
             <td class="text-end">{{ p.in_stock }}</td>
             {% if is_staff %}
                 <td>{{ p.supplier }}</td>
-                <td>{{ 'да' if p.is_archived else 'нет' }}</td>
+                <td>
+                    {% if p.is_archived %}
+                        <span class="badge bg-danger">да</span>
+                    {% else %}нет{% endif %}
+                </td>
             {% endif %}
         </tr>
     {% endfor %}
