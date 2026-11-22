@@ -405,6 +405,86 @@ def order_delete(order_id):
     return redirect(url_for('orders'))
 
 
+@app.route('/manage/products')
+def manage_products():
+    if session.get('role') not in ('manager', 'admin'):
+        return redirect(url_for('login'))
+
+    conn = connect_db()
+    cur = conn.cursor()
+    cur.execute('SELECT * FROM v_catalog_staff_GulunovTG_A_07_24 '
+                'ORDER BY category, product_name')
+    products = cur.fetchall()
+    cur.close()
+    conn.close()
+
+    return render_template('manage_products.html', products=products)
+
+
+@app.route('/manage/product/<int:product_id>/restock', methods=['POST'])
+def product_restock(product_id):
+    if session.get('role') not in ('manager', 'admin'):
+        return redirect(url_for('login'))
+
+    conn = connect_db()
+    cur = conn.cursor()
+    try:
+        cur.execute('CALL p_restock_GulunovTG_A_07_24(%s, %s)',
+                    (product_id, request.form['qty']))
+        conn.commit()
+        flash('Приход оформлен', 'success')
+    except psycopg2.Error as e:
+        conn.rollback()
+        flash(e.diag.message_primary or str(e), 'danger')
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for('manage_products'))
+
+
+@app.route('/manage/product/<int:product_id>/delete', methods=['POST'])
+def product_delete(product_id):
+    if session.get('role') not in ('manager', 'admin'):
+        return redirect(url_for('login'))
+
+    conn = connect_db()
+    cur = conn.cursor()
+    try:
+        cur.execute('CALL p_delete_product_GulunovTG_A_07_24(%s)', (product_id,))
+        conn.commit()
+        flash('Товар удалён или перемещён в архив', 'success')
+    except psycopg2.Error as e:
+        conn.rollback()
+        flash(e.diag.message_primary or str(e), 'danger')
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for('manage_products'))
+
+
+@app.route('/manage/product/<int:product_id>/restore', methods=['POST'])
+def product_restore(product_id):
+    if session.get('role') not in ('manager', 'admin'):
+        return redirect(url_for('login'))
+
+    conn = connect_db()
+    cur = conn.cursor()
+    try:
+        cur.execute('CALL p_restore_product_GulunovTG_A_07_24(%s)', (product_id,))
+        conn.commit()
+        flash('Товар возвращён в каталог', 'success')
+    except psycopg2.Error as e:
+        conn.rollback()
+        flash(e.diag.message_primary or str(e), 'danger')
+    finally:
+        cur.close()
+        conn.close()
+
+    return redirect(url_for('manage_products'))
+
+
 @app.route('/')
 def catalog():
     if 'user_id' not in session:

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Товары</h1>
+<p class="text-muted">
+    Приход увеличивает остаток. Удаление товара, который продавался, переводит его в архив.
+</p>
+
+<table class="table table-striped align-middle bg-white">
+    <thead>
+        <tr>
+            <th>№</th><th>Товар</th><th>Категория</th>
+            <th class="text-end">Цена</th><th class="text-end">Остаток</th>
+            <th>Поставщик</th><th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for p in products %}
+        <tr>
+            <td>{{ p.product_id }}</td>
+            <td>
+                {{ p.product_name }} {{ p.manufacturer }}
+                {% if p.is_archived %}<span class="badge bg-danger">архив</span>{% endif %}
+                <br><small class="text-muted">{{ p.model }}</small>
+            </td>
+            <td>{{ p.category }}</td>
+            <td class="text-end">{{ p.price }} ₽</td>
+            <td class="text-end fw-bold">{{ p.in_stock }}</td>
+            <td>{{ p.supplier }}</td>
+            <td>
+                <div class="d-flex flex-wrap gap-1">
+                    <form method="post" action="{{ url_for('product_restock', product_id=p.product_id) }}"
+                          class="d-flex gap-1">
+                        <input name="qty" type="number" min="1" value="1"
+                               class="form-control form-control-sm" style="width:70px">
+                        <button class="btn btn-sm btn-outline-success">Приход</button>
+                    </form>
+
+                    {% if p.is_archived %}
+                        <form method="post" action="{{ url_for('product_restore', product_id=p.product_id) }}">
+                            <button class="btn btn-sm btn-outline-secondary">Вернуть</button>
+                        </form>
+                    {% else %}
+                        <form method="post" action="{{ url_for('product_delete', product_id=p.product_id) }}"
+                              onsubmit="return confirm('Удалить товар? Если он продавался — будет архивирован.')">
+                            <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
