@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Каталог</h4>
+<table class="table table-sm align-middle">
+    <thead>
+        <tr>
+            <th>Товар</th><th>Модель</th><th>Категория</th>
+            <th class="text-end">Цена</th><th class="text-end">На складе</th>
+            {% if is_staff %}<th>Поставщик</th><th>Архив</th>{% endif %}
+        </tr>
+    </thead>
+    <tbody>
+    {% for p in products %}
+        <tr>
+            <td>{{ p.product_name }} {{ p.manufacturer }}</td>
+            <td>{{ p.model }}</td>
+            <td>{{ p.category }}</td>
+            <td class="text-end">{{ p.price }} ₽</td>
+            <td class="text-end">{{ p.in_stock }}</td>
+            {% if is_staff %}
+                <td>{{ p.supplier }}</td>
+                <td>{{ 'да' if p.is_archived else 'нет' }}</td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
