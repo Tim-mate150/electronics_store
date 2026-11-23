@@ -21,6 +21,7 @@
                 {% endif %}
 
                 {% if session.role == 'admin' %}
+                    <a class="nav-link" href="{{ url_for('admin_users') }}">Пользователи</a>
                     <a class="nav-link" href="{{ url_for('admin_revenue') }}">Отчёт</a>
                 {% endif %}
 
@@ -41,6 +42,7 @@
                 <span class="navbar-text me-3">
                     {{ session.login }} <span class="badge bg-secondary">{{ session.role }}</span>
                 </span>
+                <a class="nav-link" href="{{ url_for('profile') }}">Профиль</a>
                 <a class="nav-link" href="{{ url_for('logout') }}">Выйти</a>
             {% else %}
                 <a class="nav-link" href="{{ url_for('login') }}">Вход</a>

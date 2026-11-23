@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h1 class="h4 mb-3">Профиль</h1>
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Логин</label>
+                        <input value="{{ user.login }}" class="form-control" disabled>
+                        <small class="text-muted">Логин изменить нельзя</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ФИО</label>
+                        <input name="name" class="form-control" required value="{{ user.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Телефон</label>
+                        <input name="phone" class="form-control" placeholder="+79001234567" value="{{ user.phone or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input name="email" type="email" class="form-control" required value="{{ user.email }}">
+                    </div>
+                    <button class="btn btn-primary">Сохранить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
