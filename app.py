@@ -103,6 +103,36 @@ def logout():
     return redirect(url_for('login'))
 
 
+@app.route('/cart')
+def cart():
+    if session.get('role') != 'customer':
+        return redirect(url_for('login'))
+
+    stored = session.get('cart', {})
+    lines = []
+    total = 0
+
+    if stored:
+        ids = [int(k) for k in stored]
+
+        conn = connect_db()
+        cur = conn.cursor()
+        cur.execute(
+            'SELECT * FROM v_catalog_customer_GulunovTG_A_07_24 '
+            'WHERE product_id = ANY(%s)', (ids,))
+        products = cur.fetchall()
+        cur.close()
+        conn.close()
+
+        for p in products:
+            qty = stored[str(p['product_id'])]
+            line_total = p['price'] * qty
+            total = total + line_total
+            lines.append({'product': p, 'qty': qty, 'line_total': line_total})
+
+    return render_template('cart.html', lines=lines, total=total)
+
+
 @app.route('/cart/add', methods=['POST'])
 def cart_add():
     if session.get('role') != 'customer':
@@ -159,36 +189,6 @@ def cart_remove():
     if request.form.get('back') == 'cart':
         return redirect(url_for('cart'))
     return redirect(url_for('catalog'))
-
-
-@app.route('/cart')
-def cart():
-    if session.get('role') != 'customer':
-        return redirect(url_for('login'))
-
-    stored = session.get('cart', {})
-    lines = []
-    total = 0
-
-    if stored:
-        ids = [int(k) for k in stored]
-
-        conn = connect_db()
-        cur = conn.cursor()
-        cur.execute(
-            'SELECT * FROM v_catalog_customer_GulunovTG_A_07_24 '
-            'WHERE product_id = ANY(%s)', (ids,))
-        products = cur.fetchall()
-        cur.close()
-        conn.close()
-
-        for p in products:
-            qty = stored[str(p['product_id'])]
-            line_total = p['price'] * qty
-            total = total + line_total
-            lines.append({'product': p, 'qty': qty, 'line_total': line_total})
-
-    return render_template('cart.html', lines=lines, total=total)
 
 
 @app.route('/checkout', methods=['POST'])
@@ -483,6 +483,35 @@ def product_restore(product_id):
         conn.close()
 
     return redirect(url_for('manage_products'))
+
+
+@app.route('/admin/revenue')
+def admin_revenue():
+    if session.get('role') != 'admin':
+        flash('Недостаточно прав', 'warning')
+        return redirect(url_for('catalog'))
+
+    date_from = request.args.get('date_from', '')
+    date_to = request.args.get('date_to', '')
+    rows = []
+    total = 0
+
+    if date_from and date_to:
+        conn = connect_db()
+        cur = conn.cursor()
+        cur.execute(
+            'SELECT * FROM f_revenue_by_period_GulunovTG_A_07_24('
+            '%s::timestamptz, (%s::date + 1)::timestamptz)',
+            (date_from, date_to))
+        rows = cur.fetchall()
+        cur.close()
+        conn.close()
+
+        for r in rows:
+            total = total + r['revenue']
+
+    return render_template('admin_revenue.html', rows=rows, total=total,
+                           date_from=date_from, date_to=date_to)
 
 
 @app.route('/')
