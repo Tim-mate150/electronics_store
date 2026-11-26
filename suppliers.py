@@ -11,7 +11,7 @@ def manage_suppliers():
         flash('Недостаточно прав', 'warning')
         return redirect(url_for('catalog'))
 
-    suppliers = Supplier.query.order_by(Supplier.name).all()
+    suppliers = Supplier.query.order_by(Supplier.id).all()
     return render_template('manage_suppliers.html', suppliers=suppliers)
 
 

@@ -57,7 +57,7 @@ def register():
             (login_value, password_hash, name, phone, email, None)
         )
         new_id = cur.fetchone()['p_new_id']
-        conn.commit()                     # зафиксировать нового пользователя
+        conn.commit()
     except psycopg2.errors.UniqueViolation:
         conn.rollback()
         flash('Такой логин или email уже занят', 'danger')

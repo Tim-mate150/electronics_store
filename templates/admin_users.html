@@ -19,6 +19,9 @@
             <td>{{ u.name }}</td>
             <td>{{ u.email }}</td>
             <td>
+                {% if u.role == 'admin' %}
+                    <span class="badge bg-dark">Администратор</span>
+                {% else %}
                 <form method="post" action="{{ url_for('admin_set_role', user_id=u.id) }}" class="d-flex gap-1">
                     <select name="role" class="form-select form-select-sm" style="width: auto;">
                         <option value="customer" {{ 'selected' if u.role == 'customer' }}>Покупатель</option>
@@ -27,6 +30,7 @@
                     </select>
                     <button class="btn btn-sm btn-outline-primary">Применить</button>
                 </form>
+                {% endif %}
             </td>
             <td>
                 {% if u.is_deleted %}
@@ -36,13 +40,15 @@
                 {% endif %}
             </td>
             <td>
-                {% if u.id != session.user_id %}
+                {% if u.is_deleted %}
+                    <span class="text-muted small"></span>
+                {% elif u.role == 'admin' %}
+                    <span class="text-muted small"></span>
+                {% else %}
                 <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
                       onsubmit="return confirm('Удалить пользователя? Если у него есть история, он будет архивирован.')">
                     <button class="btn btn-sm btn-outline-danger">Удалить</button>
                 </form>
-                {% else %}
-                    <span class="text-muted small">Это вы</span>
                 {% endif %}
             </td>
         </tr>

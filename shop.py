@@ -9,7 +9,6 @@ CATALOG_VIEW = {
     'admin':    'v_catalog_staff_GulunovTG_A_07_24',
 }
 
-
 @app.route('/cart')
 def cart():
     if session.get('role') != 'customer':
@@ -148,6 +147,35 @@ def catalog():
 
     view = CATALOG_VIEW[session['role']]
     category = request.args.get('category', '')
+    price_from = request.args.get('price_from', '')
+    price_to = request.args.get('price_to', '')
+
+    try:
+        if price_from:
+            float(price_from)
+        if price_to:
+            float(price_to)
+    except ValueError:
+        flash('Цена должна быть числом', 'warning')
+        price_from = ''
+        price_to = ''
+
+    conditions = []
+    params = []
+
+    if category:
+        conditions.append('category = %s')
+        params.append(category)
+    if price_from:
+        conditions.append('price >= %s')
+        params.append(price_from)
+    if price_to:
+        conditions.append('price <= %s')
+        params.append(price_to)
+
+    where = ''
+    if conditions:
+        where = ' WHERE ' + ' AND '.join(conditions)
 
     conn = connect_db()
     cur = conn.cursor()
@@ -155,16 +183,12 @@ def catalog():
     cur.execute(f'SELECT DISTINCT category FROM {view} ORDER BY category')
     categories = cur.fetchall()
 
-    if category:
-        cur.execute(f'SELECT * FROM {view} WHERE category = %s ORDER BY product_name',
-                    (category,))
-    else:
-        cur.execute(f'SELECT * FROM {view} ORDER BY category, product_name')
+    cur.execute(f'SELECT * FROM {view}{where} ORDER BY category, product_name', params)
     products = cur.fetchall()
 
     cur.close()
     conn.close()
 
     return render_template('catalog.html', products=products, categories=categories,
-                           category=category,
+                           category=category, price_from=price_from, price_to=price_to,
                            is_staff=session['role'] in ('manager', 'admin'))
