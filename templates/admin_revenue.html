@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">Выручка и спрос за период</h1>
+<p class="text-muted">
+    Учитываются оплаченные и доставленные заказы по дате оплаты.
+    Отменённые и неоплаченные в отчёт не попадают.
+</p>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-auto">
+        <label class="form-label">С даты</label>
+        <input name="date_from" type="date" class="form-control" value="{{ date_from }}" required>
+    </div>
+    <div class="col-auto">
+        <label class="form-label">По дату</label>
+        <input name="date_to" type="date" class="form-control" value="{{ date_to }}" required>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary">Показать</button>
+    </div>
+</form>
+
+{% if date_from and date_to %}
+    {% if not rows %}
+        <div class="alert alert-secondary">За выбранный период оплаченных заказов нет.</div>
+    {% else %}
+    <table class="table table-striped align-middle bg-white">
+        <thead>
+            <tr>
+                <th>Категория</th>
+                <th class="text-end">Продано, шт.</th>
+                <th class="text-end">Выручка</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in rows %}
+            <tr>
+                <td>{{ r.category }}</td>
+                <td class="text-end">{{ r.units }}</td>
+                <td class="text-end fw-bold">{{ r.revenue }} ₽</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr class="table-light">
+                <td class="fw-bold">Итого</td>
+                <td></td>
+                <td class="text-end fw-bold">{{ total }} ₽</td>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">
+    {% if supplier is none %}Новый поставщик{% else %}Поставщик №{{ supplier.id }}{% endif %}
+</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Название</label>
+                <input name="supplier_name" class="form-control" required
+                       value="{{ supplier.name if supplier else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Телефон</label>
+                <input name="phone" class="form-control" placeholder="+79001234567"
+                       value="{{ supplier.phone if supplier else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Адрес</label>
+                <input name="address" class="form-control"
+                       value="{{ supplier.address if supplier else '' }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Тип</label>
+                <select name="supplier_type" class="form-select">
+                    <option value="производитель" {{ 'selected' if supplier and supplier.type == 'производитель' }}>производитель</option>
+                    <option value="дистрибьютор" {{ 'selected' if supplier and supplier.type == 'дистрибьютор' }}>дистрибьютор</option>
+                    <option value="дилер" {{ 'selected' if supplier and supplier.type == 'дилер' }}>дилер</option>
+                </select>
+            </div>
+            <button class="btn btn-primary">Сохранить</button>
+            <a href="{{ url_for('manage_suppliers') }}" class="btn btn-outline-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1 class="h3 mb-3">
+    {% if session.role == 'customer' %}Мои заказы{% else %}Заказы магазина{% endif %}
+</h1>
+
+{% if session.role == 'manager' %}
+    <p class="text-muted">Операционный список: суммы и чеки менеджеру не показываются.</p>
+{% endif %}
+
+{% if not orders %}
+    <div class="alert alert-secondary">
+        Заказов пока нет. <a href="{{ url_for('catalog') }}">Перейти в каталог</a>
+    </div>
+{% else %}
+<table class="table table-striped align-middle bg-white">
+    <thead>
+        <tr>
+            <th>№</th>
+            <th>Дата</th>
+            {% if session.role != 'customer' %}<th>Покупатель</th>{% endif %}
+            <th>Статус</th>
+            <th class="text-end">Позиций</th>
+            {% if session.role != 'manager' %}<th class="text-end">Сумма</th>{% endif %}
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for o in orders %}
+        <tr>
+            <td class="fw-bold">{{ o.order_id }}</td>
+            <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+            {% if session.role != 'customer' %}<td>{{ o.customer_name }}</td>{% endif %}
+            <td>
+                {% if o.status == 'new' %}<span class="badge bg-secondary">Новый</span>
+                {% elif o.status == 'paid' %}<span class="badge bg-info text-dark">Оплачен</span>
+                {% elif o.status == 'delivered' %}<span class="badge bg-success">Доставлен</span>
+                {% else %}<span class="badge bg-danger">Отменён</span>{% endif %}
+            </td>
+            <td class="text-end">{{ o.items_count }}</td>
+            {% if session.role != 'manager' %}
+                <td class="text-end fw-bold">{{ o.total }} ₽</td>
+            {% endif %}
+            <td class="text-end">
+                <a href="{{ url_for('order_detail', order_id=o.order_id) }}">Открыть</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}
